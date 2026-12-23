@@ -1,0 +1,129 @@
+<!doctype html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, interactive-widget=resizes-content">
+<title>onepis AI</title>
+<meta name="description" content="onepis AI — твой ИИ-собеседник">
+<meta name="theme-color" content="#0b0b10">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="onepis">
+<link rel="manifest" href="/static/manifest.webmanifest">
+<link rel="icon" href="/static/icon-192.png">
+<link rel="apple-touch-icon" href="/static/icon-180.png">
+<link rel="preload" href="/static/vendor/onest-cyrillic-wght-normal.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="/static/style.css?v=__V__">
+<script src="/static/themes.js?v=__V__"></script>
+<script defer src="/static/vendor/marked.js"></script>
+<script defer src="/static/vendor/purify.js"></script>
+<script defer src="/static/app.js?v=__V__"></script>
+</head>
+<body>
+<div id="fx" aria-hidden="true"></div>
+
+<!-- Вход -->
+<main id="auth" class="screen" hidden>
+  <div class="auth-box">
+    <div class="mascot big" aria-hidden="true"><i class="eye"></i><i class="eye"></i><b></b></div>
+    <h1><a class="logo home" href="/">onepis-AI</a></h1>
+    <p class="muted">Свой ИИ-собеседник. Может помочь, а может и подколоть.</p>
+    <form id="authForm" class="card" novalidate>
+      <div class="seg" data-mode="login">
+        <button type="button" data-auth="login" aria-pressed="true">Вход</button>
+        <button type="button" data-auth="register" aria-pressed="false">Регистрация</button>
+      </div>
+      <label>Email<input id="email" type="email" autocomplete="email" inputmode="email" required></label>
+      <label>Пароль<input id="password" type="password" autocomplete="current-password" minlength="8" maxlength="128" required placeholder="минимум 8 символов"></label>
+      <p id="authError" class="error-text" role="alert"></p>
+      <label class="switch">Запомнить меня<input type="checkbox" id="remember"><i></i></label>
+      <button id="authSubmit" class="primary">Войти</button>
+    </form>
+    <div><button type="button" class="link" data-open="settings">🎨 Выбрать тему</button><button type="button" class="link" data-open="reports">🐞 Сообщить о недочёте</button></div>
+  </div>
+</main>
+
+<!-- Чат -->
+<div id="app" class="screen" hidden>
+  <header class="top">
+    <a class="who home" href="/" title="Обновить страницу">
+      <span class="mascot" id="mascot" aria-hidden="true"><i class="eye"></i><i class="eye"></i><b></b></span>
+      <span class="title"><strong class="logo">onepis-AI</strong><span id="state">на связи</span></span>
+    </a>
+    <button class="icon" data-open="chats" aria-label="Мои чаты"><svg viewBox="0 0 24 24"><path d="M4 7h16M4 12h10M4 17h13"/></svg></button>
+    <button class="icon" id="newChat" aria-label="Новый чат"><svg viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></svg></button>
+    <button class="icon" data-open="settings" aria-label="Темы и настройки"><svg viewBox="0 0 24 24"><path d="M12 3a9 9 0 1 0 0 18c1.5 0 2-1 1.500-2.200-.6-1.500.2-2.800 2-2.800H18a3 3 0 0 0 3-3c0-5.500-4-10-9-10Z"/><circle cx="7.500" cy="11" r="1"/><circle cx="10.500" cy="7.500" r="1"/><circle cx="15" cy="8" r="1"/></svg></button>
+  </header>
+
+  <div id="scroll" class="scroll">
+    <div id="empty" class="empty" hidden>
+      <div class="mascot big" aria-hidden="true"><i class="eye"></i><i class="eye"></i><b></b></div>
+      <h2>Ну что, начнём?</h2>
+      <p class="muted">Напиши что угодно или выбери карточку</p>
+      <div class="ideas">
+        <button data-idea="Придумай 5 необычных идей, чем заняться вечером">💡<span>Идеи на вечер</span></button>
+        <button data-idea="Объясни простыми словами, как работает интернет">🧠<span>Объясни просто</span></button>
+        <button data-idea="Помоги составить план учёбы на неделю">🗓️<span>План на неделю</span></button>
+        <button data-idea="Общайся со мной грубо и подкалывай меня">🔥<span>Груби мне</span></button>
+      </div>
+    </div>
+    <div id="messages" aria-live="polite"></div>
+  </div>
+
+  <button id="toBottom" class="to-bottom" aria-label="Вниз" hidden>↓</button>
+
+  <footer class="dock">
+    <button id="rudeChip" class="chip" hidden>🔥 Грубый режим <span>выключить ✕</span></button>
+    <div id="previews" class="previews" hidden></div>
+    <form id="composer" class="composer">
+      <label class="icon attach" aria-label="Прикрепить фото или видео">
+        <svg viewBox="0 0 24 24"><path d="m20 11-8.500 8.500a5 5 0 0 1-7-7L13 4a3.300 3.300 0 0 1 4.700 4.700l-8.500 8.500a1.700 1.700 0 0 1-2.400-2.400L14.500 7"/></svg>
+        <input id="files" type="file" accept="image/*,video/mp4,video/quicktime,.mkv,.avi" multiple>
+      </label>
+      <textarea id="input" rows="1" placeholder="Сообщение…" maxlength="12000" aria-label="Сообщение"></textarea>
+      <button id="send" class="send" aria-label="Отправить">
+        <svg class="i-send" viewBox="0 0 24 24"><path d="M12 19V5M6 11l6-6 6 6"/></svg>
+        <svg class="i-stop" viewBox="0 0 24 24"><rect x="7" y="7" width="10" height="10" rx="2"/></svg>
+      </button>
+    </form>
+    <p class="note">ИИ может ошибаться. Не отправляй пароли и личные документы.</p>
+  </footer>
+</div>
+
+<!-- Шторки -->
+<div id="shade" hidden></div>
+<aside id="chats" class="sheet left" role="dialog" aria-label="Мои чаты" inert>
+  <div class="sheet-head"><h3>Мои чаты</h3><button class="icon" data-close aria-label="Закрыть">✕</button></div>
+  <ul id="chatList"></ul>
+  <button id="clearAll" class="wide">🗑 Очистить историю</button>
+  <button class="wide" data-open="reports">🐞 Сообщить о недочёте</button>
+  <div class="account"><span id="userEmail"></span><button id="logout" class="link">Выйти</button></div>
+</aside>
+<aside id="settings" class="sheet right" role="dialog" aria-label="Темы и настройки" inert>
+  <div class="sheet-head"><h3>Темы</h3><button class="icon" data-close aria-label="Закрыть">✕</button></div>
+  <div class="sheet-body">
+    <div id="themes" class="themes"></div>
+    <div class="custom">
+      <h4>Своя тема</h4>
+      <label>Фон<input type="color" id="customBg"></label>
+      <label>Акцент<input type="color" id="customAccent"></label>
+    </div>
+    <label class="switch">Анимации<input type="checkbox" id="motion"><i></i></label>
+    <label class="switch" id="rudeRow">Грубый режим в этом чате<input type="checkbox" id="rudeToggle"><i></i></label>
+  </div>
+</aside>
+<aside id="reports" class="sheet right" role="dialog" aria-label="Сообщить о недочёте" inert>
+  <div class="sheet-head"><h3>Недочёты</h3><button class="icon" data-close aria-label="Закрыть">✕</button></div>
+  <div class="sheet-body">
+    <p class="muted small">Сообщения видны всем. Не пишите личные данные.</p>
+    <form id="reportForm" class="report-form">
+      <textarea id="reportText" rows="3" maxlength="1000" placeholder="Что сломалось или работает странно?" aria-label="Описание недочёта"></textarea>
+      <button class="primary">Отправить</button>
+    </form>
+    <p id="reportLogin" class="muted small">Чтобы написать, войдите в аккаунт.</p>
+    <ul id="reportList"></ul>
+  </div>
+</aside>
+<div id="toast" role="status"></div>
+</body>
+</html>
